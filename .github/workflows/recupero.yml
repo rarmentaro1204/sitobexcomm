@@ -1,0 +1,23 @@
+name: recupero-foto
+on:
+  push:
+    branches: [recupero-foto]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    if: "!contains(github.event.head_commit.message, 'recuperate')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          B=https://6a91c7e13b8c71505464c0bc--mellow-bunny-9b1563.netlify.app/images
+          get(){ mkdir -p images/$(dirname $1); curl -fsSL "$B/$1" -o "images/$1"; file "images/$1" | grep -E 'JPEG|PNG'; }
+          set -e
+          for f in brand/bex-logo.png portfolio/food-bakery-01.jpg portfolio/food-bakery-02.jpg portfolio/food-bakery-03.jpg portfolio/ortofrutta-banco.jpg portfolio/ristorazione-tagliere.jpg portfolio/ristorazione-grigliata.jpg portfolio/ristorazione-tavolo.jpg; do get $f; done
+          curl -fsSL "$B/og-cover.jpg" -o images/og-cover.jpg || rm -f images/og-cover.jpg
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add images
+          git commit -m "Foto recuperate dal deploy del 28 agosto"
+          git push
